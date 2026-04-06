@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CI/CD Security Scanner Report</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 40px;
+        }
+        h1 { color: #ffffff; font-size: 26px; margin-bottom: 4px; }
+        .timestamp { color: #888; font-size: 13px; margin-bottom: 40px; }
+        .summary {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 18px 28px;
+            min-width: 100px;
+            text-align: center;
+        }
+        .card .number { font-size: 32px; font-weight: bold; }
+        .card .label { font-size: 12px; color: #888; margin-top: 4px; text-transform: uppercase; }
+        .total { color: #ffffff; }
+        .critical { color: #ff4444; }
+        .high { color: #ff8800; }
+        .medium { color: #ffcc00; }
+        .low { color: #4499ff; }
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .filter-btn:hover { background: #222; }
+        .filter-btn.active { border-color: #666; background: #2a2a2a; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            font-size: 13px;
+        }
+        th {
+            background: #222;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            padding: 10px 12px;
+            border-top: 1px solid #222;
+            vertical-align: top;
+        }
+        tr:hover td { background: #222; }
+        tr.hidden { display: none; }
+        code { font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>CI/CD Security Scanner Report</h1>
+    <div class="timestamp">Generated: 2026-04-06 22:48:10 UTC</div>
+
+    <div class="summary">
+        <div class="card"><div class="number total">30</div><div class="label">Total</div></div>
+        <div class="card"><div class="number critical">11</div><div class="label">Critical</div></div>
+        <div class="card"><div class="number high">10</div><div class="label">High</div></div>
+        <div class="card"><div class="number medium">6</div><div class="label">Medium</div></div>
+        <div class="card"><div class="number low">3</div><div class="label">Low</div></div>
+    </div>
+
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterAll()">All</button>
+        <button class="filter-btn" onclick="filterScanner('Terraform')" style="color:#7b61ff;">Terraform</button>
+        <button class="filter-btn" onclick="filterScanner('Python')" style="color:#3b82f6;">Python</button>
+        <button class="filter-btn" onclick="filterScanner('Dockerfile')" style="color:#06b6d4;">Dockerfile</button>
+        <button class="filter-btn" onclick="filterScanner('GitHub Actions')" style="color:#f59e0b;">GitHub Actions</button>
+        <button class="filter-btn" onclick="filterSeverity('CRITICAL')" style="color:#ff4444;">Critical Only</button>
+        <button class="filter-btn" onclick="filterSeverity('HIGH')" style="color:#ff8800;">High Only</button>
+        <button class="filter-btn" onclick="filterEffort('Quick')" style="color:#00cc44;">Quick Fixes</button>
+    </div>
+
+    <table id="findings-table">
+        <thead>
+            <tr>
+                <th>Scanner</th>
+                <th>Location</th>
+                <th>Check</th>
+                <th>Matched Code</th>
+                <th>Severity</th>
+                <th>CWE</th>
+                <th>Effort</th>
+                <th>Recommendation</th>
+            </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td style="color: #7b61ff; font-weight: bold;">Terraform</td>
+            <td><code>sample_code\main.tf:26</code></td>
+            <td><span style="color: #888; font-size: 11px;">TF001</span> Hardcoded credentials</td>
+            <td><code style="color: #ff9900; font-size: 12px;">password          = "supersecretpassword123"</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-798</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Use variables or AWS Secrets Manager. Never hardcode credentials in Terraform files</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:7</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY001</span> Hardcoded password</td>
+            <td><code style="color: #ff9900; font-size: 12px;">password = "supersecret123"</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-798</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Use environment variables or a secrets manager. Never hardcode credentials in source code</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:8</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY002</span> Hardcoded API key or token</td>
+            <td><code style="color: #ff9900; font-size: 12px;">api_key = "sk-abc123def456ghi789"</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-798</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Load secrets from environment variables: os.environ.get('API_KEY')</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:9</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY002</span> Hardcoded API key or token</td>
+            <td><code style="color: #ff9900; font-size: 12px;">AWS_ACCESS_KEY = "AKIAIOSFODNN7EXAMPLE"</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-798</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Load secrets from environment variables: os.environ.get('API_KEY')</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:9</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY013</span> Hardcoded AWS credentials</td>
+            <td><code style="color: #ff9900; font-size: 12px;">AWS_ACCESS_KEY = "AKIAIOSFODNN7EXAMPLE"</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-798</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Remove hardcoded AWS access keys immediately. Use IAM roles or environment variables</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:7</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF005</span> Hardcoded secret in ENV</td>
+            <td><code style="color: #ff9900; font-size: 12px;">ENV password=supersecret123</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-798</td>
+            <td style="color: #ffcc00; font-size: 12px;">Medium</td>
+            <td style="font-size: 12px;">Never put secrets in ENV instructions — they are visible in image layers and docker inspect. Use runtime secrets injection</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:11</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF008</span> Curl piped to shell</td>
+            <td><code style="color: #ff9900; font-size: 12px;">RUN curl https://example.com/install.sh | bash</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-494</td>
+            <td style="color: #ffcc00; font-size: 12px;">Medium</td>
+            <td style="font-size: 12px;">Never pipe curl to shell — no integrity verification. Download, verify checksum, then execute separately</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #7b61ff; font-weight: bold;">Terraform</td>
+            <td><code>sample_code\main.tf:5</code></td>
+            <td><span style="color: #888; font-size: 11px;">TF002</span> Public S3 bucket ACL</td>
+            <td><code style="color: #ff9900; font-size: 12px;">acl    = "public-read"</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-732</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Remove public-read ACL. Use aws_s3_bucket_public_access_block to block all public access</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #7b61ff; font-weight: bold;">Terraform</td>
+            <td><code>sample_code\main.tf:24</code></td>
+            <td><span style="color: #888; font-size: 11px;">TF009</span> Publicly accessible RDS</td>
+            <td><code style="color: #ff9900; font-size: 12px;">publicly_accessible = true</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-284</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Set publicly_accessible = false. Access RDS via VPC only</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:30</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY003</span> Use of eval()</td>
+            <td><code style="color: #ff9900; font-size: 12px;">eval("print('hello')")</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-78</td>
+            <td style="color: #ffcc00; font-size: 12px;">Medium</td>
+            <td style="font-size: 12px;">Never use eval() with user input — leads to arbitrary code execution. Use ast.literal_eval() for safe evaluation</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:3</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF001</span> Running as root user</td>
+            <td><code style="color: #ff9900; font-size: 12px;">USER root</code></td>
+            <td style="color: #ff4444; font-weight: bold;">CRITICAL</td>
+            <td style="color: #888; font-size: 12px;">CWE-250</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Add a non-root USER instruction. Create a dedicated user: RUN useradd -m appuser && USER appuser</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #7b61ff; font-weight: bold;">Terraform</td>
+            <td><code>sample_code\main.tf:15</code></td>
+            <td><span style="color: #888; font-size: 11px;">TF003</span> Unrestricted ingress 0.0.0.0/0</td>
+            <td><code style="color: #ff9900; font-size: 12px;">cidr_blocks = ["0.0.0.0/0"]</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-284</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Restrict CIDR blocks to known IP ranges. Never open 0.0.0.0/0 unless explicitly required</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:20</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY005</span> Insecure subprocess with shell=True</td>
+            <td><code style="color: #ff9900; font-size: 12px;">subprocess.run(f"echo {user_input}", shell=True)</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-78</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Use shell=False and pass commands as a list. shell=True with user input enables command injection</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:16</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY007</span> SSL verification disabled</td>
+            <td><code style="color: #ff9900; font-size: 12px;">response = requests.get("https://api.example.com", verify=False)</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-295</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Never disable SSL verification — exposes traffic to MITM attacks. Remove verify=False</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:5</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF006</span> Hardcoded secret in ARG</td>
+            <td><code style="color: #ff9900; font-size: 12px;">ARG secret_key=defaultsecret</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-798</td>
+            <td style="color: #ffcc00; font-size: 12px;">Medium</td>
+            <td style="font-size: 12px;">Never pass secrets as build ARGs — they appear in build history. Use Docker secrets or runtime environment variables</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #7b61ff; font-weight: bold;">Terraform</td>
+            <td><code>sample_code\main.tf:23</code></td>
+            <td><span style="color: #888; font-size: 11px;">TF006</span> Unencrypted RDS storage</td>
+            <td><code style="color: #ff9900; font-size: 12px;">storage_encrypted = false</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-311</td>
+            <td style="color: #ff4444; font-size: 12px;">Major</td>
+            <td style="font-size: 12px;">Set storage_encrypted = true on all RDS instances. Note: requires replacement of existing instance</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:33</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY008</span> Use of pickle deserialization</td>
+            <td><code style="color: #ff9900; font-size: 12px;">data = pickle.loads(b"some data")</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-502</td>
+            <td style="color: #ff4444; font-size: 12px;">Major</td>
+            <td style="font-size: 12px;">Never deserialize pickle data from untrusted sources — leads to arbitrary code execution. Use JSON instead</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:0</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF002</span> No USER instruction — defaults to root</td>
+            <td><code style="color: #ff9900; font-size: 12px;">No USER instruction found</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-250</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Always specify a non-root USER in your Dockerfile</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:13</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF009</span> Exposed sensitive port SSH</td>
+            <td><code style="color: #ff9900; font-size: 12px;">EXPOSE 22</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-284</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Do not expose SSH in containers. Use kubectl exec or AWS SSM Session Manager for shell access</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:12</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY006</span> Debug mode enabled</td>
+            <td><code style="color: #ff9900; font-size: 12px;">debug = True</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-94</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Never enable debug mode in production. Use environment variables to control debug state</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:14</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF010</span> Exposed sensitive port database</td>
+            <td><code style="color: #ff9900; font-size: 12px;">EXPOSE 3306</code></td>
+            <td style="color: #ff8800; font-weight: bold;">HIGH</td>
+            <td style="color: #888; font-size: 12px;">CWE-284</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Do not expose database ports directly. Access databases through application layer only</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:23</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY009</span> Weak hash algorithm MD5</td>
+            <td><code style="color: #ff9900; font-size: 12px;">hashlib.md5(b"password")</code></td>
+            <td style="color: #ffcc00; font-weight: bold;">MEDIUM</td>
+            <td style="color: #888; font-size: 12px;">CWE-327</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Replace MD5 with SHA-256 or SHA-3 for security-sensitive hashing</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:1</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF003</span> Using latest image tag</td>
+            <td><code style="color: #ff9900; font-size: 12px;">FROM ubuntu:latest</code></td>
+            <td style="color: #ffcc00; font-weight: bold;">MEDIUM</td>
+            <td style="color: #888; font-size: 12px;">CWE-829</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Pin base images to specific versions or SHA digests for reproducible builds</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:16</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF013</span> COPY . . copies everything including secrets</td>
+            <td><code style="color: #ff9900; font-size: 12px;">COPY . .</code></td>
+            <td style="color: #ffcc00; font-weight: bold;">MEDIUM</td>
+            <td style="color: #888; font-size: 12px;">CWE-732</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Use a .dockerignore file to exclude .env, credentials, .git, and other sensitive files from COPY . .</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #7b61ff; font-weight: bold;">Terraform</td>
+            <td><code>sample_code\main.tf:25</code></td>
+            <td><span style="color: #888; font-size: 11px;">TF008</span> Skip final snapshot on RDS</td>
+            <td><code style="color: #ff9900; font-size: 12px;">skip_final_snapshot = true</code></td>
+            <td style="color: #ffcc00; font-weight: bold;">MEDIUM</td>
+            <td style="color: #888; font-size: 12px;">CWE-693</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Set skip_final_snapshot = false for production RDS instances to prevent data loss</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:24</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY010</span> Weak hash algorithm SHA1</td>
+            <td><code style="color: #ff9900; font-size: 12px;">hashlib.sha1(b"data")</code></td>
+            <td style="color: #ffcc00; font-weight: bold;">MEDIUM</td>
+            <td style="color: #888; font-size: 12px;">CWE-327</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Replace SHA1 with SHA-256 or SHA-3 for security-sensitive hashing</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #3b82f6; font-weight: bold;">Python</td>
+            <td><code>sample_code\app.py:27</code></td>
+            <td><span style="color: #888; font-size: 11px;">PY015</span> Insecure random number generation</td>
+            <td><code style="color: #ff9900; font-size: 12px;">token = random.randint(1000, 9999)</code></td>
+            <td style="color: #ffcc00; font-weight: bold;">MEDIUM</td>
+            <td style="color: #888; font-size: 12px;">CWE-338</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Use secrets module for security-sensitive random values instead of random module</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:9</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF011</span> apt-get without version pinning</td>
+            <td><code style="color: #ff9900; font-size: 12px;">RUN apt-get install curl nginx</code></td>
+            <td style="color: #4499ff; font-weight: bold;">LOW</td>
+            <td style="color: #888; font-size: 12px;">CWE-829</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Pin package versions in apt-get install for reproducible builds: apt-get install nginx=1.18.*</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:0</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF012</span> No HEALTHCHECK instruction</td>
+            <td><code style="color: #ff9900; font-size: 12px;">No HEALTHCHECK instruction found</code></td>
+            <td style="color: #4499ff; font-weight: bold;">LOW</td>
+            <td style="color: #888; font-size: 12px;">CWE-390</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Add a HEALTHCHECK instruction so orchestrators can detect unhealthy containers</td>
+        </tr>
+        
+        <tr>
+            <td style="color: #06b6d4; font-weight: bold;">Dockerfile</td>
+            <td><code>sample_code\Dockerfile:9</code></td>
+            <td><span style="color: #888; font-size: 11px;">DF015</span> Privileged apt-get without cleanup</td>
+            <td><code style="color: #ff9900; font-size: 12px;">RUN apt-get install curl nginx</code></td>
+            <td style="color: #4499ff; font-weight: bold;">LOW</td>
+            <td style="color: #888; font-size: 12px;">CWE-400</td>
+            <td style="color: #00cc44; font-size: 12px;">Quick</td>
+            <td style="font-size: 12px;">Clean apt cache after install: && rm -rf /var/lib/apt/lists/* to reduce image size and attack surface</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <script>
+        function filterAll() {
+            setActive(event.target);
+            document.querySelectorAll('#findings-table tbody tr').forEach(r => r.classList.remove('hidden'));
+        }
+        function filterScanner(scanner) {
+            setActive(event.target);
+            document.querySelectorAll('#findings-table tbody tr').forEach(r => {
+                r.classList.toggle('hidden', r.cells[0].textContent !== scanner);
+            });
+        }
+        function filterSeverity(severity) {
+            setActive(event.target);
+            document.querySelectorAll('#findings-table tbody tr').forEach(r => {
+                r.classList.toggle('hidden', r.cells[4].textContent !== severity);
+            });
+        }
+        function filterEffort(effort) {
+            setActive(event.target);
+            document.querySelectorAll('#findings-table tbody tr').forEach(r => {
+                r.classList.toggle('hidden', r.cells[6].textContent !== effort);
+            });
+        }
+        function setActive(btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>

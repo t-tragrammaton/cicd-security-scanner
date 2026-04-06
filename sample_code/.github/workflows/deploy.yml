@@ -1,0 +1,26 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+
+permissions: write-all
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@main
+
+      - name: Install dependencies
+        run: curl https://example.com/setup.sh | bash
+
+      - name: Deploy
+        env:
+          AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+          password: supersecret123
+        run: |
+          echo ${{ secrets.API_KEY }}
+          python deploy.py
+        continue-on-error: true
